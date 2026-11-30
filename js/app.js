@@ -2,13 +2,15 @@ import { TRIP, PLACES, DATES, DAYLIB, SCENARIOS, SCENARIO_CATS, ACCESS, PRACTICA
 import { PHOTOS } from "./photos.js";
 import { ROUTES } from "./routes.js";
 import { OVERLAYS } from "./overlays.js";
+import { EXPLORE, CATS } from "./explore.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fr = (n, d = 0) => n.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
-const photos = k => PHOTOS[k] || [];
-const placeName = k => PLACES[k].full || PLACES[k].n;
+const XP = Object.fromEntries(EXPLORE.map(x => [x.id, x]));
+const photos = k => PHOTOS[k] || (XP[k]?.photos.length ? XP[k].photos : PHOTOS[XP[k]?.ref]) || [];
+const placeName = k => XP[k] ? XP[k].n : PLACES[k].full || PLACES[k].n;
 const isDesktop = () => matchMedia("(min-width: 1000px)").matches;
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
@@ -243,13 +245,57 @@ function renderTotals() {
 $("#daynav").innerHTML =
   `<a href="#apercu" data-nav="-1">Aperçu</a>` +
   DAYS.map((d, i) => `<a href="#jour-${i + 1}" data-nav="${i}" title="${esc(d.date + " · " + day(i).t)}">${label(i)}</a>`).join("") +
-  `<span class="sep"></span><a href="#lieux" data-nav="lieux">Lieux</a><a href="#infos" data-nav="infos">Infos</a>`;
+  `<span class="sep"></span><a href="#explorer" data-nav="explorer">Explorer</a><a href="#lieux" data-nav="lieux">Lieux</a><a href="#infos" data-nav="infos">Infos</a>`;
 function markNav(key) {
   $$("[data-nav]").forEach(a => {
     const on = a.dataset.nav === key; a.setAttribute("aria-current", String(on));
     if (on) { const nav = a.parentElement; nav.scrollTo({ left: a.offsetLeft - nav.clientWidth / 2 + a.clientWidth / 2, behavior: "smooth" }); }
   });
 }
+
+/* ---------- À explorer : vin, huile, musées, châteaux, villas ---------- */
+// Position d'un lieu par rapport à un tracé : km le long du tracé et distance à vol d'oiseau
+const nearOn = (r, x) => { let best = Infinity, km = 0; r.geom.forEach((g, n) => { const d = hav(g, [x.lat, x.lon]); if (d < best) { best = d; km = r.cum[n]; } }); return { km, off: best }; };
+const XNEAR = 3;  // km : rayon « en chemin »
+// détour aller-retour estimé : distance à vol d'oiseau × 1,3 (sinuosité), × 2
+const detour = off => off < .25 ? "sur le tracé" : `détour ≈ ${fr(Math.max(.5, Math.round(off * 2.6 * 2) / 2), 1)} km A/R`;
+const bookTag = b => b ? `<span class="xbook${b === "sans réservation" ? " free" : ""}">${esc(b)}</span>` : "";
+const xLink = x => x.url ? `<a class="xurl" href="${esc(x.url)}" target="_blank" rel="noopener">Site officiel ↗</a>` : "";
+const xPopup = x => `<div class="pop">${photos(x.id)[0] ? `<img src="${photos(x.id)[0].src}" alt="" data-photos="${x.id}">` : ""}<div><small class="xcat" style="--c:${CATS[x.cat].c}">${CATS[x.cat].i} ${esc(CATS[x.cat].l)}</small><b>${esc(x.n)}</b><span>${esc(x.what)}</span><span class="xmeta">${bookTag(x.booking)}${xLink(x)}</span></div></div>`;
+const xItem = (x, extra = "") => `<li class="xitem">
+    <button type="button" class="xph" ${photos(x.id)[0] ? `data-photos="${x.id}" aria-label="Photos : ${esc(x.n)}"` : 'disabled aria-hidden="true"'} style="--c:${CATS[x.cat].c}">${photos(x.id)[0] ? `<img src="${photos(x.id)[0].src}" alt="" loading="lazy">` : ""}<span>${CATS[x.cat].i}</span></button>
+    <div><small class="xcat" style="--c:${CATS[x.cat].c}">${esc(CATS[x.cat].l)} · ${esc(x.town)}</small><b>${esc(x.n)}</b><p>${esc(x.what)}</p>
+      <div class="xmeta">${extra}${bookTag(x.booking)}${xLink(x)}<button type="button" class="xmap" data-xmap="${x.id}">Voir sur la carte</button></div></div></li>`;
+function exploreHTML(i) {
+  const r = route(i);
+  const list = EXPLORE.map(x => ({ x, ...nearOn(r, x) })).filter(o => o.off < XNEAR).sort((a, b) => a.km - b.km);
+  if (!list.length) return "";
+  return `<details class="xstage"${list.length <= 6 ? " open" : ""}><summary><h3>À explorer en chemin</h3><span class="pill">${list.length} adresse${list.length > 1 ? "s" : ""}</span></summary>
+    <ul class="xlist">${list.map(o => xItem(o.x, `<span class="xkm">km ${fr(o.km)} · ${detour(o.off)}</span>`)).join("")}</ul></details>`;
+}
+// Galerie « À explorer » : chaque lieu rangé sous l'étape la plus proche, selon le scénario choisi
+function renderExplore() {
+  const cat = $("#xchips [aria-pressed=true]")?.dataset.cat || "";
+  const groups = DAYS.map(() => []), far = [];
+  for (const x of EXPLORE) {
+    if (cat && x.cat !== cat) continue;
+    let best = { off: Infinity }, bi = -1;
+    DAYS.forEach((_, i) => { const o = nearOn(route(i), x); if (o.off < best.off) { best = o; bi = i; } });
+    (best.off < 8 ? groups[bi] : far).push({ x, ...best });
+  }
+  const sec = (title, sub, arr) => arr.length ? `<div class="xgroup"><h3>${title}</h3><p class="muted">${sub}</p><ul class="xlist">${arr.sort((a, b) => a.km - b.km).map(o => xItem(o.x, `<span class="xkm">${detour(o.off)}</span>`)).join("")}</ul></div>` : "";
+  $("#xgroups").innerHTML = (DAYS.map((d, i) => sec(`${stageName(i)} · ${esc(day(i).t)}`, esc(d.date), groups[i])).join("")
+    + sec("Un peu plus loin", "À plus de 8 km du tracé : plutôt un jour de repos, en taxi ou en navette.", far))
+    || `<p class="muted">Aucune adresse dans cette catégorie.</p>`;
+}
+$("#xchips").innerHTML = [["", "Tout", "", EXPLORE.length], ...Object.entries(CATS).map(([k, c]) => [k, c.l, c.i, EXPLORE.filter(x => x.cat === k).length])]
+  .filter(c => c[3]).map(([k, l, ic, n]) => `<button type="button" class="xchip" data-cat="${k}" aria-pressed="${!k}">${ic ? ic + " " : ""}${esc(l)} <small>${n}</small></button>`).join("");
+$("#xchips").addEventListener("click", e => {
+  const b = e.target.closest("[data-cat]"); if (!b) return;
+  $$("#xchips [data-cat]").forEach(c => c.setAttribute("aria-pressed", String(c === b)));
+  renderExplore();
+});
+renderExplore();
 
 /* ---------- Étapes ---------- */
 const thumbs = k => {
@@ -328,6 +374,7 @@ function stageHTML(i) {
           ${ideas.length ? `<details class="ideas"${night || pause >= 45 ? " open" : ""}><summary>${night ? "Le soir" : "À faire"} · ${ideas.length} idée${ideas.length > 1 ? "s" : ""}</summary><ul>${ideas.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>` : ""}
         </div>${thumbs(k)}</li>`;
     }).join("")}</ol>
+    ${exploreHTML(i)}
     <div class="tips">${d.tips.map(t => `<div class="tip"><span>${esc(t)}</span></div>`).join("")}</div>
     <div class="actions">
       <a class="btn primary" href="${gpxOf(i)}" download="gravel-toscane-${i + 1}-${DAYS[i].lib}-${d.id}.gpx">↓ GPX</a>
@@ -427,12 +474,16 @@ const LAYERS_DEF = [
   { id: "tt", label: `Tuscany Trail 2026, trace d’étude (${OVERLAYS.tt2026.km} km)`, color: "#6B4FA0" },
   { id: "water", label: "Eau potable", color: "#2F7DD1" },
   { id: "bike", label: "Magasins et réparation vélo", color: "#1E2420" },
+  { id: "explore", label: "À explorer : vin, huile, musées, châteaux…", color: "#8C2B3A" },
 ];
-const shown = Object.assign({ eroica: false, tt: false, water: true, bike: false }, store.get("layers") || {});
+const shown = Object.assign({ eroica: false, tt: false, water: true, bike: false, explore: true }, store.get("layers") || {});
 const groups = {
   eroica: L.layerGroup(OVERLAYS.eroica.lines.map(l => L.polyline(l, { color: "#8A5A2B", weight: 3, opacity: .85, dashArray: "1 6", lineCap: "round" }).bindTooltip("L’Eroica, parcours permanent balisé (panneaux marron)", { sticky: true, className: "mk-lbl" }))),
   tt: L.layerGroup([L.polyline(OVERLAYS.tt2026.line, { color: "#6B4FA0", weight: 3, opacity: .8, dashArray: "8 6" }).bindTooltip("Tuscany Trail 2026 (trace d’étude publiée sur Gulliver.it)", { sticky: true, className: "mk-lbl" })]),
   water: L.layerGroup(OVERLAYS.pois.filter(p => p.k === "water").map(p => L.circleMarker([p.lat, p.lon], { radius: 4, color: "#fff", weight: 1.5, fillColor: "#2F7DD1", fillOpacity: 1 }).bindTooltip(esc(p.n), { className: "mk-lbl" }))),
+  explore: L.layerGroup(EXPLORE.map(x => L.marker([x.lat, x.lon], { icon: L.divIcon({ className: "", html: `<div class="mk-x" style="--c:${CATS[x.cat].c}">${CATS[x.cat].i}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] }), riseOnHover: true, xid: x.id })
+    .bindTooltip(esc(x.n), { direction: "top", offset: [0, -10], className: "mk-lbl" })
+    .bindPopup(() => xPopup(x), { minWidth: 240, maxWidth: 240 }))),
   bike: L.layerGroup(OVERLAYS.pois.filter(p => p.k === "bike").map(p => L.marker([p.lat, p.lon], { icon: L.divIcon({ className: "", html: '<div class="mk-bike">🔧</div>', iconSize: [20, 20], iconAnchor: [10, 10] }) }).bindPopup(`<div class="pop"><div><b>${esc(p.n)}</b><span>${p.h ? "Horaires : " + esc(p.h) : "Horaires non renseignés"}</span></div></div>`))),
 };
 function applyLayers() {
@@ -471,7 +522,7 @@ $("#colorBtn").addEventListener("click", () => {
   styleLines();
 });
 
-let active = null;
+let active = -1;  // -1 = vue d'ensemble (null >= 0 est vrai en JS : ne pas partir de null)
 function styleLines() {
   const acc = css("--accent"), ink = css("--ink"), bg = css("--bg"), faint = css("--faint");
   const overview = active == null || active < 0;
@@ -550,7 +601,7 @@ function setChoice(i, j) {
   const sec = refreshStage(i);
   sec.querySelector(`[data-scen][value="${j}"]`)?.focus({ preventScroll: true });
   $(`[data-nav="${i}"]`).title = `${DAYS[i].date} · ${day(i).t}`;
-  renderTotals(); renderScenarios(); renderAccess(); renderCompare();
+  renderTotals(); renderScenarios(); renderAccess(); renderCompare(); renderExplore();
   setActive(i, true);
 }
 
@@ -560,13 +611,22 @@ const io = new IntersectionObserver(es => {
   if (!vis.length) return;
   const el = vis[0].target;
   if (el.dataset.stage !== undefined) setActive(+el.dataset.stage);
-  if (el.id === "lieux" || el.id === "infos") markNav(el.id);
+  if (["explorer", "lieux", "infos"].includes(el.id)) markNav(el.id);
 }, { rootMargin: isDesktop() ? "-48% 0px -48% 0px" : "-68% 0px -28% 0px" });
 $$("[data-stage]").forEach(s => io.observe(s));
 
 document.addEventListener("click", e => {
   const ph = e.target.closest("[data-photos]");
   if (ph) return openLB(ph.dataset.photos, +(ph.dataset.i || 0));
+  const xm = e.target.closest("[data-xmap]");
+  if (xm) {
+    const x = XP[xm.dataset.xmap];
+    if (!shown.explore) { shown.explore = true; applyLayers(); const cb = $('[data-layer="explore"]'); if (cb) cb.checked = true; }
+    if (!isDesktop()) scrollTo({ top: $(".layout").offsetTop, behavior: "smooth" });
+    map.flyTo([x.lat, x.lon], 14, { duration: .7 });
+    groups.explore.eachLayer(m => { if (m.options.xid === x.id) setTimeout(() => m.openPopup(), 800); });
+    return;
+  }
   const z = e.target.closest("[data-zoom]");
   if (z) { setActive(+z.dataset.zoom, true); if (!isDesktop()) scrollTo({ top: $(".layout").offsetTop, behavior: "smooth" }); }
 });
