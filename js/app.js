@@ -3,6 +3,7 @@ import { PHOTOS } from "./photos.js";
 import { ROUTES } from "./routes.js";
 import { OVERLAYS } from "./overlays.js";
 import { EXPLORE, CATS } from "./explore.js";
+import { EVENTS, EVENT_KINDS } from "./events.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -265,7 +266,9 @@ const xPopup = x => `<div class="pop">${photos(x.id)[0] ? `<img src="${photos(x.
 const xItem = (x, extra = "") => `<li class="xitem">
     <button type="button" class="xph" ${photos(x.id)[0] ? `data-photos="${x.id}" aria-label="Photos : ${esc(x.n)}"` : 'disabled aria-hidden="true"'} style="--c:${CATS[x.cat].c}">${photos(x.id)[0] ? `<img src="${photos(x.id)[0].src}" alt="" loading="lazy">` : ""}<span>${CATS[x.cat].i}</span></button>
     <div><small class="xcat" style="--c:${CATS[x.cat].c}">${esc(CATS[x.cat].l)} · ${esc(x.town)}</small><b>${esc(x.n)}</b><p>${esc(x.what)}</p>
-      <div class="xmeta">${extra}${bookTag(x.booking)}${xLink(x)}<button type="button" class="xmap" data-xmap="${x.id}">Voir sur la carte</button></div></div></li>`;
+      <div class="xmeta">${extra}${x.approx ? `<span class="xkm">position approximative</span>` : ""}${bookTag(x.booking)}${xLink(x)}<button type="button" class="xmap" data-xmap="${x.id}">Voir sur la carte</button></div></div></li>`;
+const evItem = e => `<li class="ev${e.kind === "attention" ? " warn" : ""}"><span class="evi" aria-hidden="true">${EVENT_KINDS[e.kind]}</span><div><b>${esc(e.t)}</b>${e.sure ? "" : `<span class="evq">à confirmer</span>`}<p>${esc(e.p)}</p>${e.url ? `<a class="xurl" href="${esc(e.url)}" target="_blank" rel="noopener">Source ↗</a>` : ""}</div></li>`;
+const eventsHTML = i => { const ev = EVENTS.filter(e => e.day === i); return ev.length ? `<ul class="evlist">${ev.map(evItem).join("")}</ul>` : ""; };
 function exploreHTML(i) {
   const r = route(i);
   const list = EXPLORE.map(x => ({ x, ...nearOn(r, x) })).filter(o => o.off < XNEAR).sort((a, b) => a.km - b.km);
@@ -296,6 +299,10 @@ $("#xchips").addEventListener("click", e => {
   renderExplore();
 });
 renderExplore();
+$("#xevents").innerHTML = `<h3>Pendant vos dates</h3>` + DATES.map((dt, i) => {
+  const ev = EVENTS.filter(e => e.day === i); if (!ev.length) return "";
+  return `<div class="evday"><p class="evdate">${esc(dt)}</p><ul class="evlist">${ev.map(evItem).join("")}</ul></div>`;
+}).join("");
 
 /* ---------- Étapes ---------- */
 const thumbs = k => {
@@ -374,6 +381,7 @@ function stageHTML(i) {
           ${ideas.length ? `<details class="ideas"${night || pause >= 45 ? " open" : ""}><summary>${night ? "Le soir" : "À faire"} · ${ideas.length} idée${ideas.length > 1 ? "s" : ""}</summary><ul>${ideas.map(x => `<li>${esc(x)}</li>`).join("")}</ul></details>` : ""}
         </div>${thumbs(k)}</li>`;
     }).join("")}</ol>
+    ${eventsHTML(i)}
     ${exploreHTML(i)}
     <div class="tips">${d.tips.map(t => `<div class="tip"><span>${esc(t)}</span></div>`).join("")}</div>
     <div class="actions">

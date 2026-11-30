@@ -40,6 +40,16 @@ export const CATS = {
   "l": "Thermes",
   "i": "♨️",
   "c": "#B0546E"
+ },
+ "experience": {
+  "l": "Expériences",
+  "i": "🎈",
+  "c": "#C2552E"
+ },
+ "vue": {
+  "l": "Points de vue et photos",
+  "i": "📷",
+  "c": "#2F6E8E"
  }
 };
 
@@ -203,7 +213,8 @@ export const EXPLORE = [
   "url": "https://www.roccadicastagnoli.com",
   "lat": 43.44246,
   "lon": 11.45279,
-  "photos": []
+  "photos": [],
+  "approx": true
  },
  {
   "id": "x-pieve-di-santa-maria-a-spaltenna",
@@ -499,7 +510,8 @@ export const EXPLORE = [
     "license": "CC BY-SA 3.0",
     "ratio": 1.333
    }
-  ]
+  ],
+  "approx": true
  },
  {
   "id": "x-museo-di-palazzo-corboli",
@@ -634,7 +646,8 @@ export const EXPLORE = [
   "url": "https://www.casachianticlassico.it",
   "lat": 43.487,
   "lon": 11.374,
-  "photos": []
+  "photos": [],
+  "approx": true
  },
  {
   "id": "x-castello-di-volpaia",
@@ -730,7 +743,8 @@ export const EXPLORE = [
     "license": "CC BY-SA 4.0",
     "ratio": 0.588
    }
-  ]
+  ],
+  "approx": true
  },
  {
   "id": "x-biondi-santi",
@@ -742,7 +756,8 @@ export const EXPLORE = [
   "url": "https://www.biondisanti.it",
   "lat": 43.04443,
   "lon": 11.50279,
-  "photos": []
+  "photos": [],
+  "approx": true
  },
  {
   "id": "x-poggio-antico",
@@ -790,7 +805,8 @@ export const EXPLORE = [
   "url": "https://www.tenutailpoggione.it",
   "lat": 43.1402,
   "lon": 11.5733,
-  "photos": []
+  "photos": [],
+  "approx": true
  },
  {
   "id": "x-frantoio-di-montalcino",
@@ -888,7 +904,8 @@ export const EXPLORE = [
   "url": "https://www.lapostahotel.it",
   "lat": 43.02688,
   "lon": 11.61807,
-  "photos": []
+  "photos": [],
+  "approx": true
  },
  {
   "id": "x-rocca-a-tentennano",
@@ -979,7 +996,8 @@ export const EXPLORE = [
   "url": "",
   "lat": 43.06045,
   "lon": 11.60359,
-  "photos": []
+  "photos": [],
+  "approx": true
  },
  {
   "id": "x-cappella-della-madonna-di-vitale",
@@ -1074,7 +1092,8 @@ export const EXPLORE = [
     "license": "CC BY-SA 3.0",
     "ratio": 1.333
    }
-  ]
+  ],
+  "approx": true
  },
  {
   "id": "x-museo-diocesano",
@@ -1111,7 +1130,8 @@ export const EXPLORE = [
     "license": "Public domain",
     "ratio": 0.666
    }
-  ]
+  ],
+  "approx": true
  },
  {
   "id": "x-pieve-di-corsignano",
@@ -1172,7 +1192,8 @@ export const EXPLORE = [
   "url": "https://www.caseificiocugusi.it",
   "lat": 43.10079,
   "lon": 11.75471,
-  "photos": []
+  "photos": [],
+  "approx": true
  },
  {
   "id": "x-cantina-contucci",
@@ -1205,7 +1226,8 @@ export const EXPLORE = [
   "url": "https://www.cantinadericci.it",
   "lat": 43.09341,
   "lon": 11.78065,
-  "photos": []
+  "photos": [],
+  "approx": true
  },
  {
   "id": "x-chiesa-di-san-biagio",
@@ -1255,7 +1277,8 @@ export const EXPLORE = [
     "license": "CC BY 4.0",
     "ratio": 0.75
    }
-  ]
+  ],
+  "approx": true
  },
  {
   "id": "x-museo-civico",
@@ -1292,7 +1315,8 @@ export const EXPLORE = [
     "license": "CC BY-SA 4.0",
     "ratio": 0.884
    }
-  ]
+  ],
+  "approx": true
  },
  {
   "id": "x-avignonesi",
@@ -1354,7 +1378,8 @@ export const EXPLORE = [
     "license": "CC BY-SA 3.0",
     "ratio": 0.667
    }
-  ]
+  ],
+  "approx": true
  },
  {
   "id": "x-museo-della-cattedrale-e-labirin",
@@ -1413,5 +1438,179 @@ export const EXPLORE = [
     "ratio": 0.748
    }
   ]
+ },
+ {
+  "id": "x-montgolfiere-a-laube-sur-le-val-",
+  "n": "Montgolfière à l’aube sur le Val d’Orcia",
+  "town": "Montisi",
+  "cat": "experience",
+  "what": "Survol à l’aube des collines du Val d’Orcia en montgolfière, atterrissage dans un champ choisi par le pilote. Idéal le jour de repos, avec transfert depuis Bagno Vignoni ; annulé par mauvais temps.",
+  "booking": "réservation conseillée",
+  "url": "https://www.discovertuscany.com/blog/flying-hot-air-balloon-val-dorcia-4657/",
+  "lat": 43.15701,
+  "lon": 11.6521,
+  "photos": [],
+  "ref": "montisi"
+ },
+ {
+  "id": "x-chasse-a-la-truffe-avec-un-truff",
+  "n": "Chasse à la truffe avec un truffier et son chien",
+  "town": "Asciano (Podere Santarcangelo)",
+  "cat": "experience",
+  "what": "Balade d’une heure en forêt avec un truffier et son chien, puis dégustation de produits truffés. La saison de la truffe d’été commence le 1er juin : demandez s’ils peuvent la faire le 31 mai au soir ou le 1er juin au matin. Minimum 2 personnes, réservation 7 jours avant.",
+  "booking": "réservation conseillée",
+  "url": "https://truffletrek.understory.io/en/experience/6eb4188f826894285b019ff92fd41926",
+  "lat": 43.234,
+  "lon": 11.561,
+  "photos": [],
+  "approx": true
+ },
+ {
+  "id": "x-route-en-s-des-cypres-de-baccole",
+  "n": "Route en S des cyprès de Baccoleno",
+  "town": "entre Asciano et Chiusure",
+  "cat": "vue",
+  "what": "Coucher de soleil sur la route en lacets bordée de cyprès au milieu des blés des Crete Senesi, encore verts fin mai. Photo depuis la route : c’est une propriété privée.",
+  "booking": "sans réservation",
+  "url": "https://www.komoot.com/highlight/6589660",
+  "lat": 43.20266,
+  "lon": 11.5833,
+  "photos": []
+ },
+ {
+  "id": "x-soiree-etoiles-dans-les-crete-se",
+  "n": "Soirée étoiles dans les Crete Senesi",
+  "town": "Asciano (Mucigliani)",
+  "cat": "experience",
+  "what": "Observation du ciel au télescope Dobson et aux jumelles astronomiques, initiation à l’orientation par les étoiles (environ 1 h 30). En juin la nuit tombe tard : confirmez l’heure.",
+  "booking": "réservation conseillée",
+  "url": "https://www.airbnb.com/experiences/6958219",
+  "lat": 43.28984,
+  "lon": 11.48419,
+  "photos": []
+ },
+ {
+  "id": "x-chianti-origo-casa-eroica",
+  "n": "Chianti Origo – Casa Eroica",
+  "town": "Gaiole in Chianti",
+  "cat": "musee",
+  "what": "Nouveau lieu culturel (2024) dans les anciennes caves Ricasoli : espace consacré au vélo vintage et à l’Eroica, archéologie et histoire du Chianti Classico. Ouvert tous les jours de mi-mars à début novembre.",
+  "booking": "sans réservation",
+  "url": "https://www.chiantiorigo.it/",
+  "lat": 43.46627,
+  "lon": 11.43499,
+  "photos": []
+ },
+ {
+  "id": "x-monticchiello-route-en-zigzag-et",
+  "n": "Monticchiello, route en zigzag et terrasse",
+  "town": "Monticchiello",
+  "cat": "vue",
+  "what": "La célèbre route en lacets bordée de cyprès au coucher du soleil, un verre en terrasse à La Guardiola, puis le village médiéval. Détour sur l’étape Pienza → Montepulciano.",
+  "booking": "",
+  "url": "https://www.placesofjuma.com/?p=31624",
+  "lat": 43.06823,
+  "lon": 11.72559,
+  "photos": [],
+  "ref": "monticchiello"
+ },
+ {
+  "id": "x-cours-de-pici-a-podere-le-caggio",
+  "n": "Cours de pici à Podere Le Caggiole",
+  "town": "Montepulciano (campagne)",
+  "cat": "experience",
+  "what": "Cours de cuisine à la ferme avec un chef-sommelier : pici, tagliatelle et tiramisù, puis repas en terrasse avec vins locaux (groupes de 2 à 8). En 2026 : lundi, jeudi et samedi matin, d’avril à octobre ; à reconfirmer pour 2027.",
+  "booking": "réservation conseillée",
+  "url": "https://www.visittuscany.com/en/deals/fresh-pasta-cooking-class-montepulciano/",
+  "lat": 43.0925,
+  "lon": 11.782,
+  "photos": [],
+  "approx": true
+ },
+ {
+  "id": "x-ferme-a-pecorino-valdichiana-liv",
+  "n": "Ferme à pecorino (Valdichiana Living)",
+  "town": "entre Pienza et Montepulciano",
+  "cat": "gastronomie",
+  "what": "Visite d’une ferme laitière pour voir la fabrication du pecorino et goûter plusieurs affinages (environ 2 h, départ 10 h 30 ou 16 h). L’adresse de la ferme est envoyée à la réservation.",
+  "booking": "réservation conseillée",
+  "url": "https://www.valdichianaliving.it/en/tours/pienza-pecorino-cheese-tour",
+  "lat": 43.07655,
+  "lon": 11.67891,
+  "photos": [],
+  "approx": true
+ },
+ {
+  "id": "x-mulino-val-dorcia",
+  "n": "Mulino Val d’Orcia",
+  "town": "Castello di Spedaletto",
+  "cat": "gastronomie",
+  "what": "Moulin à meule de pierre : blés anciens moulus sur place, pici artisanaux, pâtes et farines bio à acheter. À quelques km de Bagno Vignoni, bien pour le jour de repos ; contactez-les avant (info@mulinovaldorcia.it).",
+  "booking": "sur rendez-vous",
+  "url": "https://www.stradavinonobile.it/en/scheda/mulino-val-dorcia-2",
+  "lat": 43.03139,
+  "lon": 11.66728,
+  "photos": []
+ },
+ {
+  "id": "x-la-route-de-gladiator-terrapille",
+  "n": "La route de Gladiator (Terrapille)",
+  "town": "Pienza",
+  "cat": "vue",
+  "what": "Piste blanche bordée de cyprès sous Pienza, où a été tournée la scène des Champs Élysées de Gladiator. Belle en fin de journée ; elle mène à un agriturismo, restez discrets.",
+  "booking": "sans réservation",
+  "url": "https://www.italia.it/en/tuscany/siena/things-to-do/val-d-orcia-english-patient-gladiator",
+  "lat": 43.07191,
+  "lon": 11.66763,
+  "photos": []
+ },
+ {
+  "id": "x-via-del-bacio-via-dellamore-et-r",
+  "n": "Via del Bacio, Via dell’Amore et remparts",
+  "town": "Pienza",
+  "cat": "vue",
+  "what": "Petite boucle à pied dans les ruelles romantiques jusqu’au chemin de ronde de la Via del Casello, panorama sur le Val d’Orcia à l’heure dorée.",
+  "booking": "sans réservation",
+  "url": "https://portalepienza.readydigital.it/en/pienza-travel-experiences/things-to-do-in-pienza/walk-through-the-historic-streets/",
+  "lat": 43.07628,
+  "lon": 11.68033,
+  "photos": [],
+  "ref": "pienza"
+ },
+ {
+  "id": "x-allee-de-cypres-de-poggio-covili",
+  "n": "Allée de cyprès de Poggio Covili",
+  "town": "San Quirico d’Orcia",
+  "cat": "vue",
+  "what": "Longue allée de cyprès vers le domaine, souvent dans la brume au lever du soleil. Photo depuis l’entrée ou le bord de la route : l’allée est réservée aux clients.",
+  "booking": "sans réservation",
+  "url": "https://mickeyshannon.com/articles/?p=1195",
+  "lat": 43.02397,
+  "lon": 11.63818,
+  "photos": []
+ },
+ {
+  "id": "x-cantina-ercolani-ville-souterrai",
+  "n": "Cantina Ercolani, ville souterraine",
+  "town": "Montepulciano",
+  "cat": "vin",
+  "what": "Galeries souterraines du XVe siècle entre fûts, puits et tombes étrusques, avec dégustation de vins et produits locaux. Alternative moins chère à De’ Ricci et Contucci ; appelez pour la visite guidée (+39 0578 716764).",
+  "booking": "",
+  "url": "https://www.ercolanimontepulciano.it/?lang=en",
+  "lat": 43.09594,
+  "lon": 11.785,
+  "photos": []
+ },
+ {
+  "id": "x-vignoni-alto-par-la-via-francige",
+  "n": "Vignoni Alto par la Via Francigena",
+  "town": "Bagno Vignoni",
+  "cat": "vue",
+  "what": "Montée à pied au hameau de Vignoni Alto et à sa tour, vue sur Rocca d’Orcia et Ripa d’Orcia (boucle d’environ 10 km). Une sortie douce pour le jour de repos.",
+  "booking": "sans réservation",
+  "url": "https://www.komoot.com/highlight/6574974",
+  "lat": 43.03663,
+  "lon": 11.60875,
+  "photos": []
  }
 ];
