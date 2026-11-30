@@ -4,6 +4,7 @@ import { ROUTES } from "./routes.js";
 import { OVERLAYS } from "./overlays.js";
 import { EXPLORE, CATS } from "./explore.js";
 import { EVENTS, EVENT_KINDS } from "./events.js";
+import { STAYS } from "./stays.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -269,6 +270,24 @@ const xItem = (x, extra = "") => `<li class="xitem">
       <div class="xmeta">${extra}${x.approx ? `<span class="xkm">position approximative</span>` : ""}${bookTag(x.booking)}${xLink(x)}<button type="button" class="xmap" data-xmap="${x.id}">Voir sur la carte</button></div></div></li>`;
 const evItem = e => `<li class="ev${e.kind === "attention" ? " warn" : ""}"><span class="evi" aria-hidden="true">${EVENT_KINDS[e.kind]}</span><div><b>${esc(e.t)}</b>${e.sure ? "" : `<span class="evq">à confirmer</span>`}<p>${esc(e.p)}</p>${e.url ? `<a class="xurl" href="${esc(e.url)}" target="_blank" rel="noopener">Source ↗</a>` : ""}</div></li>`;
 const eventsHTML = i => { const ev = EVENTS.filter(e => e.day === i); return ev.length ? `<ul class="evlist">${ev.map(evItem).join("")}</ul>` : ""; };
+const STAY_C = "#4A5A8C";
+const stayTags = h => [h.bike ? `<span class="stag bike" title="${esc(h.bike)}">🚲 vélo</span>` : "", h.dinner ? `<span class="stag">🍽 dîner sur place</span>` : "", h.pool ? `<span class="stag">${esc(h.pool)}</span>` : "", h.price ? `<span class="stag">${esc(h.price)}</span>` : ""].join("");
+const stayItem = (h, extra = "") => `<li class="xitem stay">
+    <span class="xph" aria-hidden="true" style="--c:${STAY_C}"><span>🛏️</span></span>
+    <div><small class="xcat" style="--c:${STAY_C}">${esc(h.type)} · ${esc(h.town)}</small><b>${esc(h.n)}</b><p>${esc(h.what)}</p>
+      ${h.bike ? `<p class="sbike">🚲 ${esc(h.bike)}</p>` : ""}
+      <div class="xmeta">${extra}${h.approx ? `<span class="xkm">position approximative</span>` : ""}${stayTags(h)}${h.url ? `<a class="xurl" href="${esc(h.url)}" target="_blank" rel="noopener">Site officiel ↗</a>` : ""}<button type="button" class="xmap" data-smap="${h.id}">Voir sur la carte</button></div></div></li>`;
+const stayPopup = h => `<div class="pop"><div><small class="xcat" style="--c:${STAY_C}">🛏️ ${esc(h.type)}</small><b>${esc(h.n)}</b><span>${esc(h.what)}</span><span class="xmeta">${stayTags(h)}${h.url ? `<a class="xurl" href="${esc(h.url)}" target="_blank" rel="noopener">Site officiel ↗</a>` : ""}</span></div></div>`;
+function staysHTML(i) {
+  if (i === DAYS.length - 1 || DAYS[i].rest) return "";
+  const k = day(i).path.at(-1), list = STAYS.filter(h => h.near === k);
+  if (!list.length) return "";
+  const end = route(i).geom.at(-1);
+  const twoNights = DAYS[i + 1]?.rest && day(i + 1).path[0] === k;
+  return `<details class="xstage stays"><summary><h3>Où dormir à ${esc(PLACES[k].n)}${twoNights ? " (2 nuits)" : ""}</h3><span class="pill">${list.length} adresses</span></summary>
+    <p class="muted">Agriturismi et adresses au calme, choisis pour l’accueil des cyclistes. Distance à vol d’oiseau depuis l’arrivée de l’étape : en campagne, comptez souvent une dernière côte. Disponibilités et prix 2027 à vérifier directement.</p>
+    <ul class="xlist">${list.map(h => ({ h, d: hav(end, [h.lat, h.lon]) })).sort((a, b) => a.d - b.d).map(({ h, d }) => stayItem(h, `<span class="xkm">${d < .4 ? "au centre" : `à ${fr(d, 1)} km de l’arrivée`}</span>`)).join("")}</ul></details>`;
+}
 function exploreHTML(i) {
   const r = route(i);
   const list = EXPLORE.map(x => ({ x, ...nearOn(r, x) })).filter(o => o.off < XNEAR).sort((a, b) => a.km - b.km);
@@ -382,6 +401,7 @@ function stageHTML(i) {
         </div>${thumbs(k)}</li>`;
     }).join("")}</ol>
     ${eventsHTML(i)}
+    ${staysHTML(i)}
     ${exploreHTML(i)}
     <div class="tips">${d.tips.map(t => `<div class="tip"><span>${esc(t)}</span></div>`).join("")}</div>
     <div class="actions">
@@ -483,8 +503,9 @@ const LAYERS_DEF = [
   { id: "water", label: "Eau potable", color: "#2F7DD1" },
   { id: "bike", label: "Magasins et réparation vélo", color: "#1E2420" },
   { id: "explore", label: "À explorer : vin, huile, musées, châteaux…", color: "#8C2B3A" },
+  { id: "stay", label: "Hébergements (agriturismi)", color: "#4A5A8C" },
 ];
-const shown = Object.assign({ eroica: false, tt: false, water: true, bike: false, explore: true }, store.get("layers") || {});
+const shown = Object.assign({ eroica: false, tt: false, water: true, bike: false, explore: true, stay: true }, store.get("layers") || {});
 const groups = {
   eroica: L.layerGroup(OVERLAYS.eroica.lines.map(l => L.polyline(l, { color: "#8A5A2B", weight: 3, opacity: .85, dashArray: "1 6", lineCap: "round" }).bindTooltip("L’Eroica, parcours permanent balisé (panneaux marron)", { sticky: true, className: "mk-lbl" }))),
   tt: L.layerGroup([L.polyline(OVERLAYS.tt2026.line, { color: "#6B4FA0", weight: 3, opacity: .8, dashArray: "8 6" }).bindTooltip("Tuscany Trail 2026 (trace d’étude publiée sur Gulliver.it)", { sticky: true, className: "mk-lbl" })]),
@@ -492,6 +513,9 @@ const groups = {
   explore: L.layerGroup(EXPLORE.map(x => L.marker([x.lat, x.lon], { icon: L.divIcon({ className: "", html: `<div class="mk-x" style="--c:${CATS[x.cat].c}">${CATS[x.cat].i}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] }), riseOnHover: true, xid: x.id })
     .bindTooltip(esc(x.n), { direction: "top", offset: [0, -10], className: "mk-lbl" })
     .bindPopup(() => xPopup(x), { minWidth: 240, maxWidth: 240 }))),
+  stay: L.layerGroup(STAYS.map(h => L.marker([h.lat, h.lon], { icon: L.divIcon({ className: "", html: `<div class="mk-x" style="--c:${STAY_C}">🛏️</div>`, iconSize: [24, 24], iconAnchor: [12, 12] }), riseOnHover: true, sid: h.id })
+    .bindTooltip(esc(h.n), { direction: "top", offset: [0, -10], className: "mk-lbl" })
+    .bindPopup(() => stayPopup(h), { minWidth: 240, maxWidth: 240 }))),
   bike: L.layerGroup(OVERLAYS.pois.filter(p => p.k === "bike").map(p => L.marker([p.lat, p.lon], { icon: L.divIcon({ className: "", html: '<div class="mk-bike">🔧</div>', iconSize: [20, 20], iconAnchor: [10, 10] }) }).bindPopup(`<div class="pop"><div><b>${esc(p.n)}</b><span>${p.h ? "Horaires : " + esc(p.h) : "Horaires non renseignés"}</span></div></div>`))),
 };
 function applyLayers() {
@@ -626,6 +650,15 @@ $$("[data-stage]").forEach(s => io.observe(s));
 document.addEventListener("click", e => {
   const ph = e.target.closest("[data-photos]");
   if (ph) return openLB(ph.dataset.photos, +(ph.dataset.i || 0));
+  const sm = e.target.closest("[data-smap]");
+  if (sm) {
+    const h = STAYS.find(x => x.id === sm.dataset.smap);
+    if (!shown.stay) { shown.stay = true; applyLayers(); const cb = $('[data-layer="stay"]'); if (cb) cb.checked = true; }
+    if (!isDesktop()) scrollTo({ top: $(".layout").offsetTop, behavior: "smooth" });
+    map.flyTo([h.lat, h.lon], 14, { duration: .7 });
+    groups.stay.eachLayer(m => { if (m.options.sid === h.id) setTimeout(() => m.openPopup(), 800); });
+    return;
+  }
   const xm = e.target.closest("[data-xmap]");
   if (xm) {
     const x = XP[xm.dataset.xmap];

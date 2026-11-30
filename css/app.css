@@ -394,3 +394,11 @@ footer a{color:inherit}
 .stage .evlist{margin:1.6rem 0 0;border:1px solid var(--rule);border-radius:var(--r);background:var(--surface);padding:.3rem 1rem}
 .stage .ev.warn b{color:#9A3B1F}
 :root[data-theme="dark"] .stage .ev.warn b{color:#F0A080}
+
+/* ---------- Où dormir ---------- */
+.stays>.muted{margin:0 0 .4rem}
+.xitem.stay .xph{cursor:default}
+.sbike{font-size:.8rem!important;color:var(--muted)!important;margin-top:.25rem!important}
+.stag{font-size:.74rem;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:999px;padding:0 .5rem;white-space:nowrap}
+.stag.bike{border-color:#2E6B45;color:#2E6B45}
+:root[data-theme="dark"] .stag.bike{border-color:#9BD3AE;color:#9BD3AE}
